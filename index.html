@@ -3,13 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Экспекто Патронум</title>
+    <title>Магические эксперименты</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <canvas id="patronus-canvas"></canvas>
-    <div class="hint">Водите мышкой, чтобы разогнать Патронуса</div>
+    <!-- Контейнер для Патронуса -->
+    <div id="patronus-container" class="active">
+        <canvas id="patronus-canvas"></canvas>
+        <div class="hint">Водите мышкой, чтобы разогнать Патронуса</div>
+    </div>
 
+    <!-- Контейнер для Снитча -->
+    <div id="snitch-container">
+        <div class="hint">Подвигайте мышкой, чтобы Снитч вас заметил</div>
+    </div>
+
+    <!-- Кнопка переключения -->
+    <button id="toggle-btn" onclick="toggleEffect()">Показать 3D Снитч</button>
+
+    <!-- Подключаем Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
