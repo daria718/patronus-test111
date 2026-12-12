@@ -5,10 +5,25 @@
 }
 
 body {
-    background-color: #050a15; /* Очень темный, почти черный синий фон */
-    overflow: hidden; /* Убираем полосы прокрутки */
+    background-color: #050a15; /* Темный фон */
+    overflow: hidden;
     height: 100vh;
     width: 100vw;
+    font-family: 'Georgia', serif;
+}
+
+/* Общие стили для контейнеров */
+#patronus-container, #snitch-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none; /* По умолчанию скрыты */
+}
+
+#patronus-container.active, #snitch-container.active {
+    display: block; /* Показываем только активный */
 }
 
 #patronus-canvas {
@@ -17,20 +32,45 @@ body {
     height: 100%;
 }
 
+/* Подсказки */
 .hint {
     position: absolute;
-    bottom: 30px;
+    bottom: 90px;
     width: 100%;
     text-align: center;
-    color: rgba(135, 206, 235, 0.5);
-    font-family: 'Georgia', serif;
+    color: rgba(135, 206, 235, 0.6);
     font-size: 18px;
     letter-spacing: 2px;
-    pointer-events: none; /* Текст не мешает кликам */
+    pointer-events: none;
     animation: pulse 3s infinite alternate;
 }
 
 @keyframes pulse {
     0% { opacity: 0.3; }
     100% { opacity: 0.8; }
+}
+
+/* Кнопка переключения */
+#toggle-btn {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 30px;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: #ffd700;
+    border: 2px solid #ffd700;
+    border-radius: 30px;
+    font-size: 18px;
+    font-family: 'Georgia', serif;
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+#toggle-btn:hover {
+    background-color: #ffd700;
+    color: #000;
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
 }
