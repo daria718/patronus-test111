@@ -1,20 +1,41 @@
-const canvas = document.getElementById('patronus-canvas');
-const ctx = canvas.getContext('2d', { willReadFrequently: true });
+// --- ЛОГИКА ПЕРЕКЛЮЧЕНИЯ ---
+let currentMode = 'patronus'; // 'patronus' или 'snitch'
 
-let width, height;
-let particles = [];
-const particleCount = 4000; // Количество частиц (чем больше, тем красивее, но тяжелее)
-const mouse = { x: -1000, y: -1000, radius: 100 }; // Радиус влияния мышки
+function toggleEffect() {
+    const patronusCont = document.getElementById('patronus-container');
+    const snitchCont = document.getElementById('snitch-container');
+    const btn = document.getElementById('toggle-btn');
 
-// Настройка размеров холста
-function resize() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
+    if (currentMode === 'patronus') {
+        patronusCont.classList.remove('active');
+        snitchCont.classList.add('active');
+        btn.innerText = "Показать Патронуса";
+        currentMode = 'snitch';
+    } else {
+        snitchCont.classList.remove('active');
+        patronusCont.classList.add('active');
+        btn.innerText = "Показать 3D Снитч";
+        currentMode = 'patronus';
+    }
 }
-window.addEventListener('resize', resize);
-resize();
 
-// Отслеживание мышки
+// ==========================================
+// 1. КОД ДЛЯ ПАТРОНУСА (Canvas 2D)
+// ==========================================
+const patronusCanvas = document.getElementById('patronus-canvas');
+const patronusCtx = patronusCanvas.getContext('2d', { willReadFrequently: true });
+
+let patronusWidth, patronusHeight;
+let particles = [];
+const particleCount = 5000; 
+const mouse = { x: -1000, y: -1000, radius: 120 }; 
+let time = 0; 
+
+function resizePatronus() {
+    patronusWidth = patronusCanvas.width = window.innerWidth;
+    patronusHeight = patronusCanvas.height = window.innerHeight;
+}
+
 window.addEventListener('mousemove', (e) => {
     mouse.x = e.x;
     mouse.y = e.y;
@@ -24,30 +45,29 @@ window.addEventListener('mouseout', () => {
     mouse.y = -1000;
 });
 
-// Класс частицы
 class Particle {
     constructor(x, y) {
-        this.x = Math.random() * width; // Начальная позиция (разбросаны)
-        this.y = Math.random() * height;
-        this.targetX = x; // Целевая позиция (силуэт оленя)
-        this.targetY = y;
-        this.size = Math.random() * 2 + 0.5;
+        this.baseX = x; 
+        this.baseY = y;
+        this.x = Math.random() * patronusWidth; 
+        this.y = Math.random() * patronusHeight;
+        this.size = Math.random() * 1.5 + 0.5;
         this.vx = 0;
         this.vy = 0;
-        this.friction = 0.85; // Трение (чтобы частицы не улетали навсегда)
-        this.ease = 0.05 + Math.random() * 0.05; // Скорость возвращения к цели
+        this.friction = 0.88;
+        this.ease = 0.04 + Math.random() * 0.04; 
     }
 
-    update() {
-        // Вектор к цели
-        let dx = this.targetX - this.x;
-        let dy = this.targetY - this.y;
+    update(offsetX, offsetY) {
+        let targetX = this.baseX + offsetX;
+        let targetY = this.baseY + offsetY;
 
-        // Притяжение к цели
+        let dx = targetX - this.x;
+        let dy = targetY - this.y;
+
         this.vx += dx * this.ease;
         this.vy += dy * this.ease;
 
-        // Отталкивание от мышки
         let mdx = this.x - mouse.x;
         let mdy = this.y - mouse.y;
         let distance = Math.sqrt(mdx * mdx + mdy * mdy);
@@ -56,114 +76,185 @@ class Particle {
             let force = (mouse.radius - distance) / mouse.radius;
             let directionX = mdx / distance;
             let directionY = mdy / distance;
-            
-            // Сила отталкивания
-            this.vx += directionX * force * 15;
-            this.vy += directionY * force * 15;
+            this.vx += directionX * force * 20;
+            this.vy += directionY * force * 20;
         }
 
-        // Применяем скорость и трение
         this.vx *= this.friction;
         this.vy *= this.friction;
-        
         this.x += this.vx;
         this.y += this.vy;
     }
 
     draw() {
-        ctx.fillStyle = 'rgba(135, 206, 235, 0.8)'; // Голубой цвет Патронуса
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
+        patronusCtx.fillStyle = 'rgba(180, 230, 255, 0.8)'; 
+        patronusCtx.beginPath();
+        patronusCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        patronusCtx.fill();
     }
 }
 
-// Функция для создания силуэта
 function initPatronus() {
-    // Создаем невидимый холст для отрисовки силуэта
-    const offCanvas = document.createElement('canvas');
-    const offCtx = offCanvas.getContext('2d');
-    offCanvas.width = width;
-    offCanvas.height = height;
+    const img = new Image();
+    img.src = 'deer.png'; 
 
-    // Рисуем силуэт оленя (используем текстовый символ или базовую форму для простоты)
-    // В идеале тут должен быть SVG путь оленя, но для теста сгодится стилизованная фигура
-    offCtx.fillStyle = 'white';
-    offCtx.font = `${Math.min(width, height) * 0.6}px Arial`; // Размер оленя
-    offCtx.textAlign = 'center';
-    offCtx.textBaseline = 'middle';
-    
-    // Рисуем символ оленя (🦌). Если шрифт не поддерживает эмодзи, он нарисует квадратик.
-    // Для надежности нарисуем просто красивую геометрическую фигуру (голова оленя)
-    offCtx.beginPath();
-    const cx = width / 2;
-    const cy = height / 2;
-    const scale = Math.min(width, height) / 800; // Масштабируем под экран
-    
-    // Упрощенный контур головы оленя
-    offCtx.moveTo(cx, cy - 200 * scale); // Нос
-    offCtx.lineTo(cx + 50 * scale, cy - 150 * scale); // Глаз
-    offCtx.lineTo(cx + 100 * scale, cy - 250 * scale); // Рог
-    offCtx.lineTo(cx + 80 * scale, cy - 100 * scale); // Ухо
-    offCtx.lineTo(cx + 150 * scale, cy); // Шея
-    offCtx.lineTo(cx + 100 * scale, cy + 200 * scale); // Тело
-    offCtx.lineTo(cx, cy + 200 * scale); // Живот
-    offCtx.lineTo(cx - 100 * scale, cy + 200 * scale); // Тело
-    offCtx.lineTo(cx - 150 * scale, cy); // Шея
-    offCtx.lineTo(cx - 80 * scale, cy - 100 * scale); // Ухо
-    offCtx.lineTo(cx - 100 * scale, cy - 250 * scale); // Рог
-    offCtx.lineTo(cx - 50 * scale, cy - 150 * scale); // Глаз
-    offCtx.closePath();
-    
-    // Если хотите попробовать эмодзи, раскомментируйте строку ниже и закомментируйте рисование фигуры выше:
-    // offCtx.fillText('🦌', cx, cy);
+    img.onload = () => {
+        const offCanvas = document.createElement('canvas');
+        const offCtx = offCanvas.getContext('2d');
+        
+        offCanvas.width = patronusWidth;
+        offCanvas.height = patronusHeight;
 
-    offCtx.fill();
+        const scale = Math.min(patronusWidth / img.width, patronusHeight / img.height) * 0.8; 
+        const scaledWidth = img.width * scale;
+        const scaledHeight = img.height * scale;
+        
+        const offsetX = (patronusWidth - scaledWidth) / 2;
+        const offsetY = (patronusHeight - scaledHeight) / 2;
 
-    // Получаем данные пикселей
-    const imageData = offCtx.getImageData(0, 0, width, height).data;
-    const coords = [];
+        offCtx.drawImage(img, offsetX, offsetY, scaledWidth, scaledHeight);
 
-    // Проходим по пикселям с шагом (чтобы не брать каждый пиксель, иначе частиц будет слишком много)
-    const step = 3; 
-    for (let y = 0; y < height; y += step) {
-        for (let x = 0; x < width; x += step) {
-            const index = (y * width + x) * 4;
-            const alpha = imageData[index + 3];
-            if (alpha > 128) { // Если пиксель непрозрачный (часть силуэта)
-                coords.push({ x, y });
+        const imageData = offCtx.getImageData(0, 0, patronusWidth, patronusHeight).data;
+        const coords = [];
+
+        const step = 3; 
+        for (let y = 0; y < patronusHeight; y += step) {
+            for (let x = 0; x < patronusWidth; x += step) {
+                const index = (y * patronusWidth + x) * 4;
+                const alpha = imageData[index + 3]; 
+                if (alpha > 128) { 
+                    coords.push({ x: x - patronusWidth / 2, y: y - patronusHeight / 2 });
+                }
             }
         }
-    }
 
-    // Перемешиваем координаты, чтобы частицы распределялись равномерно
-    coords.sort(() => Math.random() - 0.5);
-
-    // Создаем частицы
-    particles = [];
-    for (let i = 0; i < particleCount; i++) {
-        // Берем случайную точку из силуэта. Если точек меньше, чем частиц, берем по кругу.
-        const target = coords[i % coords.length]; 
-        if (target) {
-            particles.push(new Particle(target.x, target.y));
+        coords.sort(() => Math.random() - 0.5);
+        particles = [];
+        for (let i = 0; i < particleCount; i++) {
+            const target = coords[i % coords.length]; 
+            if (target) {
+                particles.push(new Particle(target.x + patronusWidth / 2, target.y + patronusHeight / 2));
+            }
         }
-    }
+        animatePatronus();
+    };
 }
 
-// Анимационный цикл
-function animate() {
-    // Создаем эффект легкого шлейфа (заливка с прозрачностью)
-    ctx.fillStyle = 'rgba(5, 10, 21, 0.2)'; 
-    ctx.fillRect(0, 0, width, height);
+function animatePatronus() {
+    if (currentMode !== 'patronus') {
+        requestAnimationFrame(animatePatronus);
+        return;
+    }
+
+    patronusCtx.fillStyle = 'rgba(5, 10, 21, 0.2)'; 
+    patronusCtx.fillRect(0, 0, patronusWidth, patronusHeight);
+
+    time += 0.01; 
+    const moveX = Math.sin(time) * (patronusWidth / 4); 
+    const moveY = Math.cos(time * 0.5) * 50; 
 
     particles.forEach(p => {
-        p.update();
+        p.update(moveX, moveY); 
         p.draw();
     });
 
-    requestAnimationFrame(animate);
+    requestAnimationFrame(animatePatronus);
 }
 
-// Запуск
-initPatronus();
-animate();
+
+// ==========================================
+// 2. КОД ДЛЯ 3D СНИТЧА (Three.js)
+// ==========================================
+const snitchContainer = document.getElementById('snitch-container');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.z = 5;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); // alpha: true для прозрачного фона
+renderer.setSize(window.innerWidth, window.innerHeight);
+snitchContainer.appendChild(renderer.domElement);
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.4); 
+scene.add(ambientLight);
+
+const pointLight = new THREE.PointLight(0xffd700, 1.5, 20); 
+pointLight.position.set(2, 3, 4);
+scene.add(pointLight);
+
+const pointLight2 = new THREE.PointLight(0xffffff, 1, 20); 
+pointLight2.position.set(-2, -3, 2);
+scene.add(pointLight2);
+
+const snitch = new THREE.Group();
+
+const goldMaterial = new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.9, roughness: 0.1 });
+const body = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 32), goldMaterial);
+snitch.add(body);
+
+const wingMaterial = new THREE.MeshStandardMaterial({ color: 0xdaa520, metalness: 0.8, roughness: 0.3, side: THREE.DoubleSide });
+
+const leftWing = new THREE.Mesh(new THREE.SphereGeometry(0.8, 16, 16), wingMaterial);
+leftWing.scale.set(0.1, 1, 2);
+leftWing.position.x = -0.8;
+snitch.add(leftWing);
+
+const rightWing = new THREE.Mesh(new THREE.SphereGeometry(0.8, 16, 16), wingMaterial);
+rightWing.scale.set(0.1, 1, 2);
+rightWing.position.x = 0.8;
+snitch.add(rightWing);
+
+scene.add(snitch);
+
+let mouseX = 0;
+let mouseY = 0;
+
+document.addEventListener('mousemove', (event) => {
+    if (currentMode !== 'snitch') return;
+    mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+    mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+});
+
+const clock = new THREE.Clock();
+
+function animateSnitch() {
+    requestAnimationFrame(animateSnitch);
+
+    if (currentMode !== 'snitch') return; // Если снитч не активен, не тратим ресурсы на рендер
+
+    const time = clock.getElapsedTime();
+
+    body.rotation.y += 0.02;
+    body.rotation.x += 0.01;
+
+    leftWing.rotation.z = Math.sin(time * 15) * 0.5; 
+    rightWing.rotation.z = -Math.sin(time * 15) * 0.5;
+
+    snitch.position.y = Math.sin(time * 2) * 0.3;
+    snitch.position.x = Math.cos(time * 1.5) * 0.2;
+
+    camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
+    camera.position.y += (mouseY * 2 - camera.position.y) * 0.05;
+    camera.lookAt(scene.position);
+
+    renderer.render(scene, camera);
+}
+
+// ==========================================
+// 3. ЗАПУСК И ОБРАБОТКА РАЗМЕРА ОКНА
+// ==========================================
+window.addEventListener('resize', () => {
+    // Ресайз для Патронуса
+    resizePatronus();
+    
+    // Ресайз для Снитча
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Инициализация при загрузке
+window.addEventListener('DOMContentLoaded', () => {
+    resizePatronus();
+    initPatronus(); // Запускаем Патронуса
+    animateSnitch(); // Запускаем цикл Снитча (он будет ждать переключения)
+});
