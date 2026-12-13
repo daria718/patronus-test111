@@ -22,11 +22,13 @@ scene.add(pointLight2);
 
 const snitch = new THREE.Group();
 
-// 3. Золотой шарик
+// 3. Золотой шарик (сделан светлее и с легким свечением)
 const goldMaterial = new THREE.MeshStandardMaterial({ 
-    color: 0xffd700, 
-    metalness: 0.9, 
-    roughness: 0.1 
+    color: 0xffea00,       // Более светлый, яркий золотой цвет (было 0xffd700)
+    metalness: 0.9,        // Оставляем металлический блеск
+    roughness: 0.1,        // Гладкая поверхность
+    emissive: 0xaa7700,    // Добавляем легкое золотистое свечение
+    emissiveIntensity: 0.3 // Яркость свечения (чтобы шарик не был тусклым)
 });
 const body = new THREE.Mesh(new THREE.SphereGeometry(0.7, 32, 32), goldMaterial);
 snitch.add(body);
