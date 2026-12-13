@@ -3,23 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Магические эксперименты</title>
+    <title>3D Золотой Снитч</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Контейнер для Патронуса -->
-    <div id="patronus-container" class="active">
-        <canvas id="patronus-canvas"></canvas>
-        <div class="hint">Водите мышкой, чтобы разогнать Патронуса</div>
-    </div>
-
-    <!-- Контейнер для Снитча -->
-    <div id="snitch-container">
-        <div class="hint">Подвигайте мышкой, чтобы Снитч вас заметил</div>
-    </div>
-
-    <!-- Кнопка переключения -->
-    <button id="toggle-btn" onclick="toggleEffect()">Показать 3D Снитч</button>
+    <!-- Контейнер для 3D сцены -->
+    <div id="snitch-container"></div>
+    
+    <!-- Подсказка -->
+    <div class="hint">Подвигайте мышкой, чтобы Снитч вас заметил</div>
 
     <!-- Подключаем Three.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
