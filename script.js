@@ -33,59 +33,50 @@ snitch.add(body);
 
 // 4. Загружаем ваши крылья
 const textureLoader = new THREE.TextureLoader();
-const wingTexture = textureLoader.load('wings.png'); // Убедитесь, что файл лежит в корне
+const wingTexture = textureLoader.load('wings.png'); 
 
 const wingMaterial = new THREE.MeshStandardMaterial({
     map: wingTexture,
+    color: 0xffd700,       // <--- ДОБАВЛЕНО: Золотой оттенок для текстуры (делает её желтой)
     transparent: true, 
-    alphaTest: 0.1,    // Убирает белый/прозрачный фон вокруг перьев
+    alphaTest: 0.1,    
     side: THREE.DoubleSide, 
-    metalness: 0.5,
-    roughness: 0.5,
-    emissive: 0xffffff, 
+    metalness: 0.8,        // Увеличили металлический блеск
+    roughness: 0.2,        // Уменьшили шероховатость (крылья стали глаже)
+    emissive: 0xffaa00,    // <--- ИЗМЕНЕНО: Золотое свечение
     emissiveMap: wingTexture,
-    emissiveIntensity: 0.2
+    emissiveIntensity: 0.5 // Увеличили яркость свечения
 });
 
 // 5. Левое крыло (берем левую половину картинки)
 const leftWingPivot = new THREE.Group(); 
-leftWingPivot.position.set(-0.5, 0, 0); 
+leftWingPivot.position.set(-0.6, 0, 0); // Чуть отодвинули от шарика
 
-const leftWingGeo = new THREE.PlaneGeometry(2.5, 1.2); 
+// УВЕЛИЧИЛИ РАЗМЕР КРЫЛА (было 2.5 на 1.2, стало 3.8 на 1.8)
+const leftWingGeo = new THREE.PlaneGeometry(3.8, 1.8); 
 const leftUvs = leftWingGeo.attributes.uv;
 for (let i = 0; i < leftUvs.count; i++) {
-    leftUvs.setX(i, leftUvs.getX(i) * 0.5); // Обрезаем текстуру слева
+    leftUvs.setX(i, leftUvs.getX(i) * 0.5); 
 }
 const leftWing = new THREE.Mesh(leftWingGeo, wingMaterial);
-leftWing.position.x = -1.25; 
+leftWing.position.x = -1.9; // Сдвинули, чтобы крыло крепилось к петле (половина от 3.8)
 leftWingPivot.add(leftWing);
 snitch.add(leftWingPivot);
 
 // 6. Правое крыло (берем правую половину картинки)
 const rightWingPivot = new THREE.Group();
-rightWingPivot.position.set(0.5, 0, 0); 
+rightWingPivot.position.set(0.6, 0, 0); 
 
-const rightWingGeo = new THREE.PlaneGeometry(2.5, 1.2);
+// УВЕЛИЧИЛИ РАЗМЕР КРЫЛА
+const rightWingGeo = new THREE.PlaneGeometry(3.8, 1.8);
 const rightUvs = rightWingGeo.attributes.uv;
 for (let i = 0; i < rightUvs.count; i++) {
-    rightUvs.setX(i, rightUvs.getX(i) * 0.5 + 0.5); // Обрезаем текстуру справа
+    rightUvs.setX(i, rightUvs.getX(i) * 0.5 + 0.5); 
 }
 const rightWing = new THREE.Mesh(rightWingGeo, wingMaterial);
-rightWing.position.x = 1.25; 
+rightWing.position.x = 1.9; 
 rightWingPivot.add(rightWing);
 snitch.add(rightWingPivot);
-
-scene.add(snitch);
-
-// 7. Управление мышью
-let mouseX = 0;
-let mouseY = 0;
-
-document.addEventListener('mousemove', (event) => {
-    mouseX = (event.clientX / window.innerWidth) * 2 - 1;
-    mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
-});
-
 // 8. Анимация
 const clock = new THREE.Clock();
 
